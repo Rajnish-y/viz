@@ -15,8 +15,8 @@ class Finding:
     status: str
     evidence: float | None
     reason: str
-    center: tuple[float, float]
-    radius: tuple[float, float]
+    center: tuple[float, float] | None
+    radius: tuple[float, float] | None
 
 
 def analyze_photo(case: CaseData, photo_name: str, recipe: dict) -> list[Finding]:
@@ -55,4 +55,26 @@ def analyze_photo(case: CaseData, photo_name: str, recipe: dict) -> list[Finding
                     reason = "Local contrast is between the present and missing thresholds."
 
         findings.append(Finding(stencil, name, status, evidence, reason, (x / 640, y / 480), (rx / 640, ry / 480)))
+    return findings
+
+
+def account_for_all_parts(case: CaseData, inspected: list[Finding]) -> list[Finding]:
+    """Return one result per mapped part without inventing evidence for uncalibrated regions."""
+    by_stencil = {finding.stencil: finding for finding in inspected}
+    findings: list[Finding] = []
+    for stencil, name in case.labels.items():
+        if stencil in by_stencil:
+            findings.append(by_stencil[stencil])
+        elif not np.any(case.mask_ids == stencil):
+            findings.append(Finding(
+                stencil, name, "UNCERTAIN", None,
+                "Listed in the JSON mapping, but this stencil has no pixels in the CAD mask.",
+                None, None,
+            ))
+        else:
+            findings.append(Finding(
+                stencil, name, "UNCERTAIN", None,
+                "No calibrated photo region for this part in this view; a new view or reviewed ROI is required.",
+                None, None,
+            ))
     return findings

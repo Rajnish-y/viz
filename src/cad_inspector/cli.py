@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from .dataset import load_cases
-from .detection import analyze_photo
+from .detection import account_for_all_parts, analyze_photo
 from .report import render_contact_sheet, render_panel
 
 
@@ -45,21 +45,29 @@ def main(argv: list[str] | None = None) -> int:
             if photo_name not in case.photos:
                 raise ValueError(f"Photo {photo_name!r} not found in case {case_id}")
             used.add(key)
-            findings = analyze_photo(case, photo_name, recipe)
+            inspected = analyze_photo(case, photo_name, recipe)
+            findings = account_for_all_parts(case, inspected)
             panels.append(render_panel(case, photo_name, findings, width=400))
+            status_counts = {
+                status: sum(f.status == status for f in findings)
+                for status in ("PRESENT", "MISSING", "UNCERTAIN")
+            }
             result_rows.append({
                 "case": case_id,
                 "photo": photo_name,
                 "warnings": case.warnings,
                 "mapped_part_count": len(case.labels),
-                "inspected_part_count": len(findings),
-                "unassessed_parts": [
-                    name for stencil, name in case.labels.items()
-                    if stencil not in {finding.stencil for finding in findings}
-                ],
+                "configured_roi_count": len(inspected),
+                "decided_part_count": status_counts["PRESENT"] + status_counts["MISSING"],
+                "part_status_counts": status_counts,
+                "uncertain_parts": [f.name for f in findings if f.status == "UNCERTAIN"],
                 "findings": [
                     {"stencil": f.stencil, "part": f.name, "status": f.status,
-                     "contrast_std": f.evidence, "reason": f.reason}
+                     "contrast_std": f.evidence, "reason": f.reason,
+                     "photo_region": None if f.center is None else {
+                         "center_normalized": list(f.center),
+                         "radius_normalized": list(f.radius),
+                     }}
                     for f in findings
                 ],
             })

@@ -38,6 +38,7 @@ Build a reproducible Python sample that compares the supplied rendered assembly 
 - Start with explicit view recipes for this archive. Recipes contain normalized image-space ROIs for the visible fasteners in each supplied view. The CAD mask and JSON mapping provide part IDs and names; recipes define where those parts are expected in each known real-photo view.
 - An initial SIFT feature-matching probe between the CAD renders and physical photos produced only 5 RANSAC inliers per pair. That evidence is too weak to use automatic CAD-to-photo registration safely for this dataset. Do not silently project CAD locations through a low-confidence transform.
 - Inspect each configured ROI using local edge and intensity-variation evidence. Classify each part as present, missing, or uncertain using view-specific thresholds; missing mask values, unmapped labels, or out-of-view regions remain uncertain.
+- Emit one report entry for every JSON-mapped part in every supplied photo. Only calibrated ROIs can receive a photo-based present/missing decision; other mapped parts remain explicitly uncertain with a reason.
 - Keep ROI recipes and detection thresholds replaceable. A future capture workflow can add per-camera calibration and a segmentation/detection model once more labeled views are available.
 - Generate per-photo overlays and a compact combined contact sheet with the result and legend.
 - Compress the combined screenshot to a single PNG or JPEG at or below 1 MB and record its final size.
@@ -63,6 +64,7 @@ Build a reproducible Python sample that compares the supplied rendered assembly 
 ## Acceptance
 
 - A command-line Python sample can open the supplied archive, produce per-image annotated results from calibrated view recipes, handle the Case 2 mapping-key mismatch, and label ambiguous evidence as uncertain.
+- Every mapped part has an explicit status and evidence reason in the JSON report; the image summarizes the status counts and highlights only calibrated photo regions.
 - A combined screenshot is delivered as one file at or below 1 MB.
 - Architecture notes distinguish what the current sample can demonstrate from the additional geometry, calibration, and training data needed for real dimensional inspection.
 - The code and documentation are committed in Git; source sample images are excluded from commits.

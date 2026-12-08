@@ -29,7 +29,8 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     draw = ImageDraw.Draw(canvas)
     title_font = _font(16)
     label_font = _font(12)
-    for index, finding in enumerate(findings, start=1):
+    inspected = [finding for finding in findings if finding.center is not None and finding.radius is not None]
+    for index, finding in enumerate(inspected, start=1):
         x = int(finding.center[0] * width)
         y = int(finding.center[1] * height)
         rx = max(10, int(finding.radius[0] * width))
@@ -47,7 +48,10 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     if mask.shape != case.foreground.shape[:2]:
         mask = cv2.resize(mask, (case.foreground.shape[1], case.foreground.shape[0]), interpolation=cv2.INTER_NEAREST)
     cad_overlay = case.foreground.copy()
-    for finding in findings:
+    # Amber identifies expected CAD parts without a calibrated photo decision.
+    uncertain_rgb = COLORS["UNCERTAIN"]
+    cad_overlay[mask != 0] = (uncertain_rgb[2], uncertain_rgb[1], uncertain_rgb[0])
+    for finding in inspected:
         color_rgb = COLORS[finding.status]
         color_bgr = (color_rgb[2], color_rgb[1], color_rgb[0])
         cad_overlay[mask == finding.stencil] = color_bgr
@@ -55,7 +59,7 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     cad_overlay = cv2.resize(cad_overlay, (width, height), interpolation=cv2.INTER_AREA)
     cad_canvas = Image.fromarray(cv2.cvtColor(cad_overlay, cv2.COLOR_BGR2RGB))
 
-    panel_h = height + 168 + len(findings) * 22
+    panel_h = height + 180 + len(inspected) * 20
     panel = Image.new("RGB", (width * 2, panel_h), "white")
     panel.paste(cad_canvas, (0, 28))
     panel.paste(canvas, (width, 28))
@@ -68,10 +72,12 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     summary = "  ".join(f"{s.title()}: {n}" for s, n in counts.items())
     pdraw.text((14, y), summary, fill=(60, 65, 74), font=label_font)
     y += 22
-    unassessed = max(0, len(case.labels) - len(findings))
-    pdraw.text((14, y), f"Coverage: {len(findings)}/{len(case.labels)} mapped parts; {unassessed} not assessed in this view.", fill=(90, 94, 103), font=label_font)
+    decided = counts["PRESENT"] + counts["MISSING"]
+    pdraw.text((14, y), f"Status entries: {len(findings)}/{len(case.labels)} parts | Decided from calibrated regions: {decided} | Need more evidence: {counts['UNCERTAIN']}", fill=(90, 94, 103), font=label_font)
     y += 22
-    for index, finding in enumerate(findings, start=1):
+    pdraw.text((14, y), "Amber CAD regions have no calibrated photo ROI in this view.", fill=(90, 94, 103), font=label_font)
+    y += 22
+    for index, finding in enumerate(inspected, start=1):
         evidence = "n/a" if finding.evidence is None else f"contrast {finding.evidence:.1f}"
         pdraw.text((14, y), f"{index}. {finding.status:<9} {finding.name}  ({evidence})", fill=COLORS[finding.status], font=label_font)
         y += 20

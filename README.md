@@ -7,9 +7,9 @@ This Python sample addresses both assignment statements as a scoped proof of con
 
 ## Dataset and limits
 
-The input ZIP is read directly and is not copied into this repository. The sample uses the part names and stencil IDs from each JSON/mask pair. It includes explicit view recipes for five visible fasteners in each of the four Case 1 photos and four visible bolts in the Case 2 photo. The recipe specifies each fastener's photo-space center and view-specific local-contrast thresholds. The status detector is intentionally a small, explainable baseline; it is not a production model and does not generalize to uncalibrated camera views. Other mapped parts are explicitly reported as unassessed because they are hidden, outside these calibrated regions, or not supported by enough photo evidence.
+The input ZIP is read directly and is not copied into this repository. For every supplied photo, the report contains one status entry for every JSON-mapped part (32 per case). Five visible fasteners have calibrated regions in each of the four Case 1 photos, and four visible bolts have calibrated regions in the Case 2 photo. Those regions are classified as **present**, **missing**, or **uncertain** by a small, explainable local-contrast baseline. Other parts are explicitly **uncertain**, with a reason such as no calibrated photo region or no pixels for that stencil in the CAD mask. This provides complete per-part accounting, but it does not claim that every part's real-world presence was determined. The detector does not generalize to uncalibrated camera views.
 
-The CAD renders and real photos differ enough that feature-based registration produced only five RANSAC inliers per image pair. The sample therefore uses manually calibrated ROIs rather than claiming an automatic alignment it cannot support. A new view needs its own reviewed recipe. Parts hidden from a photo or not represented by pixels in the supplied mask are reported as uncertain, not absent.
+The CAD renders and real photos differ enough that feature-based registration produced only five RANSAC inliers per image pair. The sample therefore uses manually calibrated ROIs rather than claiming an automatic alignment it cannot support. A new view needs its own reviewed recipe. Parts hidden from a photo, outside the calibrated ROIs, or not represented by pixels in the supplied mask are reported as uncertain, not absent.
 
 Problem Statement 2's dimension inspection needs native 3D CAD geometry or known 3D landmarks, calibrated camera intrinsics, a physical scale reference, and per-feature tolerances. The archive contains none of these, so this project documents that extended architecture instead of reporting invented dimensions.
 
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1 `
 The command writes into the project's `outputs` folder:
 
 - `cad-inspection-summary.jpg`: one combined comparison screenshot under the requested 1 MB limit.
-- `cad-inspection-report.json`: per-photo statuses, local-contrast evidence, reasons, and dataset warnings.
+- `cad-inspection-report.json`: one per-photo status for every mapped part, local-contrast evidence where a calibrated ROI exists, reasons, uncertainty counts, and dataset warnings.
 
 ## Open and run in Visual Studio Code
 
@@ -56,7 +56,7 @@ The Case 2 JSON key names a different BMP filename than the actual archive file.
 - Red: local photo evidence is below the calibrated missing threshold.
 - Amber: the evidence is ambiguous or metadata is incomplete.
 
-The CAD mask view uses the same status colors for the expected component regions, so the expected CAD part can be compared directly with its real-photo region.
+The CAD mask view colors calibrated component regions with their result status. Amber CAD regions do not have a calibrated photo ROI in that view and remain uncertain in the JSON report.
 
 ## Problem Statement 2 architecture
 
