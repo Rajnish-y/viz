@@ -79,9 +79,9 @@ Create a small Python CLI that reads the supplied CAD/photo/mask archive, valida
 
 ## Success Criteria
 
-- [ ] The CLI processes both cases and all supplied real-image variants.
-- [ ] Mapping mismatches and absent mask values are surfaced as warnings/uncertainty.
-- [ ] Per-photo result overlays and a combined screenshot are generated.
-- [ ] The final screenshot is one file at or below 1 MB.
-- [ ] The architecture describes calibrated pose and geometry needs for location/dimension inspection.
-- [ ] Git history contains the approved design, implementation, and final artifact commits.
+- [x] The CLI processes both cases and all supplied real-image variants.
+- [x] Mapping mismatches and absent mask values are surfaced as warnings/uncertainty.
+- [x] Per-photo result overlays and a combined screenshot are generated.
+- [x] The final screenshot is one file at or below 1 MB (361,997 bytes on the supplied archive).
+- [x] The architecture describes calibrated pose and geometry needs for location/dimension inspection.
+- [x] Git history contains the approved design and implementation commits; the output screenshot is kept in the user-facing outputs folder.

@@ -66,3 +66,9 @@ Build a reproducible Python sample that compares the supplied rendered assembly 
 - A combined screenshot is delivered as one file at or below 1 MB.
 - Architecture notes distinguish what the current sample can demonstrate from the additional geometry, calibration, and training data needed for real dimensional inspection.
 - The code and documentation are committed in Git; source sample images are excluded from commits.
+
+## Research references
+
+- [OpenCV Features2D and Homography tutorial](https://docs.opencv.org/4.x/d7/dff/tutorial_feature_homography.html): feature matches and `findHomography` can map corresponding points for a known view. The sample's own CAD-to-photo probe did not produce enough inliers to trust that mapping.
+- [OpenCV solvePnP pose estimation](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html): a calibrated 3D extension can estimate pose from corresponding 3D object points, 2D image points, and camera intrinsics/distortion.
+- [Ultralytics instance segmentation](https://docs.ultralytics.com/tasks/segment): instance segmentation outputs a separate mask per object and is a plausible later detector when labeled real examples are available.

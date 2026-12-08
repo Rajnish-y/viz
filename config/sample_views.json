@@ -1,0 +1,67 @@
+{
+  "notes": [
+    "ROI positions and grayscale-contrast thresholds were calibrated for the supplied images resized to 640x480.",
+    "New camera views require a reviewed calibration recipe; these settings are not universal product thresholds."
+  ],
+  "views": [
+    {
+      "case": "AI_sample_CAD",
+      "photo": "BG_00.png",
+      "thresholds": {"missing_max_std": 8.0, "present_min_std": 11.0},
+      "parts": [
+        {"stencil": 25, "center": [0.3828, 0.3542]},
+        {"stencil": 24, "center": [0.7188, 0.3625]},
+        {"stencil": 23, "center": [0.5484, 0.5250]},
+        {"stencil": 26, "center": [0.4063, 0.6667]},
+        {"stencil": 22, "center": [0.6625, 0.6646]}
+      ]
+    },
+    {
+      "case": "AI_sample_CAD",
+      "photo": "BG_00_TestImage.png",
+      "thresholds": {"missing_max_std": 8.0, "present_min_std": 11.0},
+      "parts": [
+        {"stencil": 25, "center": [0.3828, 0.3542]},
+        {"stencil": 24, "center": [0.7188, 0.3625]},
+        {"stencil": 23, "center": [0.5484, 0.5250]},
+        {"stencil": 26, "center": [0.4063, 0.6667]},
+        {"stencil": 22, "center": [0.6625, 0.6646]}
+      ]
+    },
+    {
+      "case": "AI_sample_CAD",
+      "photo": "BG_00_TestImage2.png",
+      "thresholds": {"missing_max_std": 8.0, "present_min_std": 11.0},
+      "parts": [
+        {"stencil": 25, "center": [0.3828, 0.3542]},
+        {"stencil": 24, "center": [0.7188, 0.3625]},
+        {"stencil": 23, "center": [0.5484, 0.5250]},
+        {"stencil": 26, "center": [0.4063, 0.6667]},
+        {"stencil": 22, "center": [0.6625, 0.6646]}
+      ]
+    },
+    {
+      "case": "AI_sample_CAD",
+      "photo": "BG_00_TestImage3.png",
+      "thresholds": {"missing_max_std": 8.0, "present_min_std": 11.0},
+      "parts": [
+        {"stencil": 25, "center": [0.3828, 0.3542]},
+        {"stencil": 24, "center": [0.7188, 0.3625]},
+        {"stencil": 23, "center": [0.5484, 0.5250]},
+        {"stencil": 26, "center": [0.4063, 0.6667]},
+        {"stencil": 22, "center": [0.6625, 0.6646]}
+      ]
+    },
+    {
+      "case": "AI_sample_CAD/TestCase2",
+      "photo": "BG_00.png",
+      "thresholds": {"missing_max_std": 15.5, "present_min_std": 16.0},
+      "parts": [
+        {"stencil": 30, "center": [0.3875, 0.3333]},
+        {"stencil": 31, "center": [0.6281, 0.3333]},
+        {"stencil": 28, "center": [0.4063, 0.5625]},
+        {"stencil": 29, "center": [0.6266, 0.5625]}
+      ]
+    }
+  ]
+}
