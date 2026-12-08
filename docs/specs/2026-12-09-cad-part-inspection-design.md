@@ -35,9 +35,10 @@ Build a reproducible Python sample that compares the supplied rendered assembly 
 
 ### Problem Statement 1: working sample
 
-- Register each real photo to its corresponding rendered view with robust image features and a homography, constrained to the assembly region so the real-photo background does not dominate matches.
-- Project visible CAD part regions into the photo. Where the view mismatch, occlusion, or low registration confidence prevents a trustworthy decision, report uncertainty.
-- Check each projected part region for image evidence and classify it as present, missing, or uncertain. Keep the detector modular so thresholds or a learned instance segmenter can replace it as labeled data grows.
+- Start with explicit view recipes for this archive. Recipes contain normalized image-space ROIs for the visible fasteners in each supplied view. The CAD mask and JSON mapping provide part IDs and names; recipes define where those parts are expected in each known real-photo view.
+- An initial SIFT feature-matching probe between the CAD renders and physical photos produced only 5 RANSAC inliers per pair. That evidence is too weak to use automatic CAD-to-photo registration safely for this dataset. Do not silently project CAD locations through a low-confidence transform.
+- Inspect each configured ROI using local edge and intensity-variation evidence. Classify each part as present, missing, or uncertain using view-specific thresholds; missing mask values, unmapped labels, or out-of-view regions remain uncertain.
+- Keep ROI recipes and detection thresholds replaceable. A future capture workflow can add per-camera calibration and a segmentation/detection model once more labeled views are available.
 - Generate per-photo overlays and a compact combined contact sheet with the result and legend.
 - Compress the combined screenshot to a single PNG or JPEG at or below 1 MB and record its final size.
 
@@ -54,13 +55,14 @@ Build a reproducible Python sample that compares the supplied rendered assembly 
 
 ## Limits and risks
 
-- Homography assumes a planar or near-planar observed surface. The assembly is 3D, so a single homography cannot correctly project all faces. This sample must report view/registration confidence and limit decisions to visible regions.
+- The sample uses view-specific configured ROIs and thresholds; it does not claim to generalize to new camera positions. A new view needs a calibrated inspection recipe before automatic decisions are trustworthy.
+- Homography assumes a planar or near-planar observed surface. The assembly is 3D, so a single homography cannot correctly project all faces.
 - Repeated small fasteners, reflections, occlusion, lighting changes, and texture differences between render and photo can create false matches. The small dataset is not enough to claim production accuracy.
 - Reliable dimension checks require the native CAD geometry (or known 3D landmarks), camera calibration, a physical scale reference, and tolerances; those inputs are absent.
 
 ## Acceptance
 
-- A command-line Python sample can open the supplied archive, produce per-image annotated results, handle the Case 2 mapping-key mismatch, and label ambiguous evidence as uncertain.
+- A command-line Python sample can open the supplied archive, produce per-image annotated results from calibrated view recipes, handle the Case 2 mapping-key mismatch, and label ambiguous evidence as uncertain.
 - A combined screenshot is delivered as one file at or below 1 MB.
 - Architecture notes distinguish what the current sample can demonstrate from the additional geometry, calibration, and training data needed for real dimensional inspection.
 - The code and documentation are committed in Git; source sample images are excluded from commits.

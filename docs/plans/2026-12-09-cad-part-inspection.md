@@ -6,7 +6,7 @@ Create a small Python CLI that reads the supplied CAD/photo/mask archive, valida
 
 ## Requirements
 
-- Support both archive cases and their listed real-image variants.
+- Support both archive cases and their listed real-image variants using documented view-specific recipes.
 - Handle filename-key mismatch and missing stencil pixels visibly.
 - Highlight present, missing, and uncertain expected parts.
 - Produce a combined one-file screenshot no larger than 1 MB.
@@ -38,13 +38,13 @@ Create a small Python CLI that reads the supplied CAD/photo/mask archive, valida
 
 ### Phase 2: Per-image comparison
 
-3. **Register foreground views and photos** (File: `src/cad_inspector/registration.py`)
-   - Action: use feature matches and robust homography estimation, validate inlier count and spatial coverage, and return a confidence/warning result.
-   - Why: expected CAD regions must map to photo coordinates.
+3. **Load view recipes** (File: `src/cad_inspector/recipes.py`, `config/sample_views.json`)
+   - Action: validate per-photo normalized ROIs, expected stencil IDs, and thresholds. Record that the initial automatic feature registration yielded only 5 RANSAC inliers per image pair.
+   - Why: these supplied views need explicit calibration to support conservative decisions.
    - Dependencies: Step 2
-   - Risk: High
+   - Risk: Medium
 4. **Classify part evidence** (File: `src/cad_inspector/detection.py`)
-   - Action: project mask regions, evaluate local photo evidence, and return present/missing/uncertain with reason and confidence; favor uncertain over unsupported claims.
+   - Action: evaluate edge and intensity-variation evidence in configured photo-space ROIs and return present/missing/uncertain with reason and confidence; favor uncertain over unsupported claims.
    - Why: this fulfills the working sample while limiting unreliable conclusions.
    - Dependencies: Step 3
    - Risk: High
