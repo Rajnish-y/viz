@@ -55,7 +55,7 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     cad_overlay = cv2.resize(cad_overlay, (width, height), interpolation=cv2.INTER_AREA)
     cad_canvas = Image.fromarray(cv2.cvtColor(cad_overlay, cv2.COLOR_BGR2RGB))
 
-    panel_h = height + 146 + len(findings) * 22
+    panel_h = height + 168 + len(findings) * 22
     panel = Image.new("RGB", (width * 2, panel_h), "white")
     panel.paste(cad_canvas, (0, 28))
     panel.paste(canvas, (width, 28))
@@ -67,6 +67,9 @@ def render_panel(case: CaseData, photo_name: str, findings: list[Finding], width
     counts = {status: sum(f.status == status for f in findings) for status in COLORS}
     summary = "  ".join(f"{s.title()}: {n}" for s, n in counts.items())
     pdraw.text((14, y), summary, fill=(60, 65, 74), font=label_font)
+    y += 22
+    unassessed = max(0, len(case.labels) - len(findings))
+    pdraw.text((14, y), f"Coverage: {len(findings)}/{len(case.labels)} mapped parts; {unassessed} not assessed in this view.", fill=(90, 94, 103), font=label_font)
     y += 22
     for index, finding in enumerate(findings, start=1):
         evidence = "n/a" if finding.evidence is None else f"contrast {finding.evidence:.1f}"

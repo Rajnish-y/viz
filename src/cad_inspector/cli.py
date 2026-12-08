@@ -51,6 +51,12 @@ def main(argv: list[str] | None = None) -> int:
                 "case": case_id,
                 "photo": photo_name,
                 "warnings": case.warnings,
+                "mapped_part_count": len(case.labels),
+                "inspected_part_count": len(findings),
+                "unassessed_parts": [
+                    name for stencil, name in case.labels.items()
+                    if stencil not in {finding.stencil for finding in findings}
+                ],
                 "findings": [
                     {"stencil": f.stencil, "part": f.name, "status": f.status,
                      "contrast_std": f.evidence, "reason": f.reason}

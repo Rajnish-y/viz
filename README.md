@@ -1,13 +1,13 @@
 # CAD Part Inspection Sample
 
-This Python sample addresses both assignment statements:
+This Python sample addresses both assignment statements as a scoped proof of concept:
 
 1. It checks selected visible fasteners in the supplied CAD/photo cases and highlights the corresponding CAD mask regions and real-photo inspection regions as **present**, **missing**, or **uncertain**.
 2. It describes a future inspection architecture for location and dimension checks, including the geometry and camera-calibration inputs that are missing from this sample package.
 
 ## Dataset and limits
 
-The input ZIP is read directly and is not copied into this repository. The sample uses the part names and stencil IDs from each JSON/mask pair. It includes explicit view recipes for the four Case 1 photos and the Case 2 photo. The recipe specifies each visible fastener's photo-space center and view-specific local-contrast thresholds. The status detector is intentionally a small, explainable baseline; it is not a production model and does not generalize to uncalibrated camera views.
+The input ZIP is read directly and is not copied into this repository. The sample uses the part names and stencil IDs from each JSON/mask pair. It includes explicit view recipes for five visible fasteners in each of the four Case 1 photos and four visible bolts in the Case 2 photo. The recipe specifies each fastener's photo-space center and view-specific local-contrast thresholds. The status detector is intentionally a small, explainable baseline; it is not a production model and does not generalize to uncalibrated camera views. Other mapped parts are explicitly reported as unassessed because they are hidden, outside these calibrated regions, or not supported by enough photo evidence.
 
 The CAD renders and real photos differ enough that feature-based registration produced only five RANSAC inliers per image pair. The sample therefore uses manually calibrated ROIs rather than claiming an automatic alignment it cannot support. A new view needs its own reviewed recipe. Parts hidden from a photo or not represented by pixels in the supplied mask are reported as uncertain, not absent.
 
