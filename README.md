@@ -15,15 +15,13 @@ Problem Statement 2's dimension inspection needs native 3D CAD geometry or known
 
 ## Setup
 
-Python 3.10 or newer is required. From this project directory, create a virtual environment and install the project:
+Python 3.10 or newer is required. From this project directory, create a virtual environment and install the dependencies:
 
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-The included runner loads the package directly from `src`, so no editable package install is needed. Python 3.11, NumPy, OpenCV, and Pillow were already available in the working environment.
+The setup script creates `.venv` and installs the listed dependencies. The included runner uses that virtual environment when it exists, and loads the package directly from `src` without an editable install. Python 3.11, NumPy, OpenCV, and Pillow were already available in the working environment.
 
 ## Run
 
@@ -38,6 +36,15 @@ The command writes into the project's `outputs` folder:
 
 - `cad-inspection-summary.jpg`: one combined comparison screenshot under the requested 1 MB limit.
 - `cad-inspection-report.json`: per-photo statuses, local-contrast evidence, reasons, and dataset warnings.
+
+## Open and run in Visual Studio Code
+
+1. Open `ai-cad-part-inspector.code-workspace` in VS Code.
+2. Run `Terminal > Run Task > Set up inspection environment` once.
+3. Run `Terminal > Run Task > Run CAD inspection`; enter the ZIP path when prompted.
+4. Open `outputs/cad-inspection-summary.jpg` to review or upload the screenshot.
+
+The Run and Debug panel also includes **Inspect supplied CAD archive** (F5), which prompts for the ZIP path and runs the same inspection command under the debugger. The workspace recommends the Microsoft Python and Python Debugger extensions.
 
 A copy of the sample combined screenshot is committed at `example_outputs/cad-inspection-summary.jpg` for quick review. Use your local `outputs/cad-inspection-summary.jpg` as the single image to upload.
 

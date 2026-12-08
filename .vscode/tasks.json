@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "datasetArchive",
+      "type": "promptString",
+      "description": "Path to the AI_sample_CAD ZIP archive",
+      "default": "D:\\AI_sample_CAD-20261208T182932Z-1-001.zip"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Set up inspection environment",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\setup.ps1"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run CAD inspection",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}\\run.ps1",
+        "-ArchivePath",
+        "${input:datasetArchive}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
