@@ -15,29 +15,31 @@ Problem Statement 2's dimension inspection needs native 3D CAD geometry or known
 
 ## Setup
 
-Python 3.10 or newer is required. From this project directory:
+Python 3.10 or newer is required. From this project directory, create a virtual environment and install the project:
 
 ```powershell
-python -m pip install -e .
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Python 3.11, NumPy, OpenCV, and Pillow were already available in the working environment.
+The included runner loads the package directly from `src`, so no editable package install is needed. Python 3.11, NumPy, OpenCV, and Pillow were already available in the working environment.
 
 ## Run
 
+Use the included PowerShell runner, passing the path to the ZIP you downloaded from the assignment:
+
 ```powershell
-python -m cad_inspector `
-  --archive "D:\AI_sample_CAD-20261208T182932Z-1-001.zip" `
-  --recipe config/sample_views.json `
-  --output-dir "..\..\outputs"
+powershell -ExecutionPolicy Bypass -File .\run.ps1 `
+  -ArchivePath "D:\AI_sample_CAD-20261208T182932Z-1-001.zip"
 ```
 
-The command writes:
+The command writes into the project's `outputs` folder:
 
 - `cad-inspection-summary.jpg`: one combined comparison screenshot under the requested 1 MB limit.
 - `cad-inspection-report.json`: per-photo statuses, local-contrast evidence, reasons, and dataset warnings.
 
-A copy of the sample combined screenshot is committed at `example_outputs/cad-inspection-summary.jpg` for quick review.
+A copy of the sample combined screenshot is committed at `example_outputs/cad-inspection-summary.jpg` for quick review. Use your local `outputs/cad-inspection-summary.jpg` as the single image to upload.
 
 The Case 2 JSON key names a different BMP filename than the actual archive file. The loader uses the only BMP in that case and records a warning. Missing stencil pixels and borderline local-contrast values are preserved as uncertainty.
 
